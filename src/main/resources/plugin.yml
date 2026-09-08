@@ -1,5 +1,6 @@
 name: MobGrab
-version: '2.1.3'
+version: '2.1.3-cozyclaims.1'
+depend: [CozyClaims]
 main: com.mobgrab.MobGrab
 api-version: '1.21'
 description: Pick up mobs as items, place them back down, and create custom mob presets
@@ -441,7 +442,7 @@ permissions:
     description: Access to /mobgrab GUI and reload commands
     default: op
   mobgrab.update:
-    description: Run /mobgrab update (downloads and installs the latest release jar)
+    description: Show manual update instructions for this CozyClaims fork
     default: op
   mobgrab.bypass.protection:
     description: Bypass WorldGuard/GriefPrevention/PlotSquared region checks

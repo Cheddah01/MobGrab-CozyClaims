@@ -11,6 +11,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -28,9 +29,9 @@ public final class PickupListener implements Listener {
         this.plugin = plugin;
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerInteractEntity(PlayerInteractEntityEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND) return;
+        if (event.isCancelled() || event.getHand() != EquipmentSlot.HAND) return;
 
         Player player = event.getPlayer();
         Entity entity = event.getRightClicked();
@@ -52,6 +53,13 @@ public final class PickupListener implements Listener {
         String permNode = "mobgrab.pickup." + entity.getType().name().toLowerCase();
         if (!player.hasPermission("mobgrab.pickup.*") && !player.hasPermission(permNode)) {
             player.sendMessage(Component.text("You don't have permission to pick up this mob.", NamedTextColor.RED));
+            event.setCancelled(true);
+            return;
+        }
+
+        // Check both ends of a reach before MobGrab's region bypass or any mutation.
+        if (!plugin.getProtectionManager().canGrabInClaims(player, entity.getLocation())) {
+            player.sendMessage(Component.text("You can only pick up mobs in wilderness or claims you own. Claim protection must be online.", NamedTextColor.RED));
             event.setCancelled(true);
             return;
         }

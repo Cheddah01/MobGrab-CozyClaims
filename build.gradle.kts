@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.mobgrab"
-version = "2.1.3"
+version = "2.1.3-cozyclaims.1"
 
 java {
     toolchain {

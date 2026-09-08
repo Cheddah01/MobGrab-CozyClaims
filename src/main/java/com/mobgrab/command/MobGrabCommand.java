@@ -2,9 +2,6 @@ package com.mobgrab.command;
 
 import com.mobgrab.MobGrab;
 import com.mobgrab.util.MobDataUtil;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import com.google.gson.JsonArray;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
@@ -23,25 +20,12 @@ import org.bukkit.util.RayTraceResult;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.File;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
 public final class MobGrabCommand implements CommandExecutor, TabCompleter {
-
-    private static final String GITHUB_REPO = "ThConMan/MobGrab";
-    private static final String API_URL = "https://api.github.com/repos/" + GITHUB_REPO + "/releases/latest";
 
     private final MobGrab plugin;
 
@@ -85,7 +69,7 @@ public final class MobGrabCommand implements CommandExecutor, TabCompleter {
         helpLine(sender, "/mobgrab enable <mob>", "Enable a mob for pickup");
         helpLine(sender, "/mobgrab disable <mob>", "Disable a mob for pickup");
         helpLine(sender, "/mobgrab status", "Show enabled count & settings");
-        helpLine(sender, "/mobgrab update", "Update plugin from GitHub");
+        helpLine(sender, "/mobgrab update", "Show manual fork update instructions");
         sender.sendMessage(Component.empty());
 
         sender.sendMessage(Component.text("Preset Commands:", NamedTextColor.GOLD)
@@ -347,92 +331,7 @@ public final class MobGrabCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(Component.text("No permission.", NamedTextColor.RED));
             return;
         }
-        sender.sendMessage(Component.text("Checking for updates...", NamedTextColor.GRAY));
-
-        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
-            try {
-                HttpClient client = HttpClient.newHttpClient();
-
-                HttpRequest apiRequest = HttpRequest.newBuilder()
-                        .uri(URI.create(API_URL))
-                        .header("Accept", "application/vnd.github.v3+json")
-                        .GET()
-                        .build();
-
-                HttpResponse<InputStream> apiResponse = client.send(apiRequest, HttpResponse.BodyHandlers.ofInputStream());
-                if (apiResponse.statusCode() != 200) {
-                    sendSync(sender, Component.text("Failed to check for updates (HTTP " + apiResponse.statusCode() + ").", NamedTextColor.RED));
-                    return;
-                }
-
-                JsonObject release = JsonParser.parseReader(new InputStreamReader(apiResponse.body())).getAsJsonObject();
-                String latestTag = release.get("tag_name").getAsString();
-                String latestVersion = latestTag.startsWith("v") ? latestTag.substring(1) : latestTag;
-                String currentVersion = plugin.getPluginMeta().getVersion();
-
-                if (currentVersion.equals(latestVersion)) {
-                    sendSync(sender, Component.text("Already up to date! ", NamedTextColor.GREEN)
-                            .append(Component.text("(v" + currentVersion + ")", NamedTextColor.GRAY)));
-                    return;
-                }
-
-                JsonArray assets = release.getAsJsonArray("assets");
-                String downloadUrl = null;
-                for (var element : assets) {
-                    JsonObject asset = element.getAsJsonObject();
-                    if (asset.get("name").getAsString().equals("MobGrab.jar")) {
-                        downloadUrl = asset.get("browser_download_url").getAsString();
-                        break;
-                    }
-                }
-
-                if (downloadUrl == null) {
-                    sendSync(sender, Component.text("No MobGrab.jar found in latest release.", NamedTextColor.RED));
-                    return;
-                }
-
-                sendSync(sender, Component.text("Updating ", NamedTextColor.YELLOW)
-                        .append(Component.text("v" + currentVersion, NamedTextColor.RED))
-                        .append(Component.text(" -> ", NamedTextColor.GRAY))
-                        .append(Component.text("v" + latestVersion, NamedTextColor.GREEN))
-                        .append(Component.text("...", NamedTextColor.YELLOW)));
-
-                HttpRequest dlRequest = HttpRequest.newBuilder()
-                        .uri(URI.create(downloadUrl))
-                        .GET()
-                        .build();
-
-                HttpResponse<InputStream> dlResponse = client.send(dlRequest, HttpResponse.BodyHandlers.ofInputStream());
-                if (dlResponse.statusCode() != 200) {
-                    sendSync(sender, Component.text("Download failed (HTTP " + dlResponse.statusCode() + ").", NamedTextColor.RED));
-                    return;
-                }
-
-                File pluginsDir = plugin.getDataFolder().getParentFile();
-                for (File file : pluginsDir.listFiles()) {
-                    if (file.getName().matches("MobGrab.*\\.jar")) {
-                        file.delete();
-                    }
-                }
-
-                Path target = pluginsDir.toPath().resolve("MobGrab.jar");
-                try (InputStream in = dlResponse.body()) {
-                    Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
-                }
-
-                sendSync(sender, Component.text("Updated to v" + latestVersion + "! ", NamedTextColor.GREEN)
-                        .append(Component.text("Restart the server to apply.", NamedTextColor.YELLOW)
-                                .decoration(TextDecoration.BOLD, true)));
-
-            } catch (Exception e) {
-                plugin.getLogger().warning("Update failed: " + e.getMessage());
-                sendSync(sender, Component.text("Update failed: " + e.getMessage(), NamedTextColor.RED));
-            }
-        });
-    }
-
-    private void sendSync(CommandSender sender, Component message) {
-        plugin.getServer().getScheduler().runTask(plugin, () -> sender.sendMessage(message));
+        sender.sendMessage(Component.text("Automatic updates are disabled for this CozyClaims fork. Install a reviewed build from github.com/Cheddah01/MobGrab manually.", NamedTextColor.YELLOW));
     }
 
     // ── Tab Complete ─────────────────────────────────────

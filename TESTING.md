@@ -1,3 +1,28 @@
+# CozyClaims fork validation — 2.1.3-cozyclaims.1
+
+Run `./gradlew build` on JDK 25. Automated tests cover both sides of claim
+boundaries, owner/visitor/admin claims, missing and failed API lookups, bypass
+permissions, and cancellation, alongside upstream item tests. The API types
+under `src/test/java/gg/` are minimal test fixtures and are not shipped.
+
+Before deployment, perform these live checks on Paper 26.2 with public CozyClaims
+1.65.4 (not yet live-tested for this fork):
+
+- [ ] Start with both plugins; verify the CozyClaims pickup protection startup log.
+- [ ] Start without CozyClaims; MobGrab must not enable.
+- [ ] A non-op owner can pick up mobs in their claim and in wilderness.
+- [ ] A visitor, trusted member, and operator cannot pick up mobs in someone else's claim.
+- [ ] Reach into a foreign claim from wilderness, and out of one into wilderness;
+      both attempts leave the animal and inventory unchanged.
+- [ ] Admin claims deny pickup; repeat with Bedrock/Geyser and stacked animals if used.
+- [ ] Place an existing stored mob and verify its state is preserved.
+- [ ] `/mobgrab update` gives manual instructions without downloading anything.
+
+The checklist below is retained from upstream. Its previous auto-validation
+claims describe upstream 2.1.3, not this fork's CozyClaims integration.
+
+---
+
 # MobGrab 2.1.3 — Human Testing Checklist (universal jar)
 
 **One jar runs on both Paper 26.1.2 and 26.2.** Auto-validated on headless 26.1.2 and 26.2

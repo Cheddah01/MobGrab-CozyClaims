@@ -11,9 +11,12 @@ import java.util.logging.Logger;
 public final class ProtectionManager {
 
     private final List<ProtectionHook> hooks = new ArrayList<>();
+    private final CozyClaimsHook cozyClaims;
 
     public ProtectionManager(JavaPlugin plugin) {
         Logger log = plugin.getLogger();
+        cozyClaims = new CozyClaimsHook(plugin);
+        log.info("CozyClaims owner-only mob pickup protection enabled.");
 
         if (plugin.getServer().getPluginManager().isPluginEnabled("WorldGuard")) {
             try {
@@ -44,6 +47,11 @@ public final class ProtectionManager {
                 log.warning("GriefPrevention found but failed to hook: " + e.getMessage());
             }
         }
+    }
+
+    /** Ownership is mandatory even when other region checks are bypassed. */
+    public boolean canGrabInClaims(Player player, Location location) {
+        return cozyClaims.canGrab(player, location);
     }
 
     public boolean canBuild(Player player, Location location) {

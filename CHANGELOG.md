@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.3-cozyclaims.2
+
+- Build one Java 25 JAR against Paper 26.2 build 117 for both 26.2 and 26.3; declare minimum API 26.2.
+- Run the same compiled test suite with Paper 26.3 build 40 alpha.
+- Preserve owner-only CozyClaims checks, cancelled-event handling and disabled upstream self-update.
+- Keep existing mob-item keys, snapshot format, configuration and presets unchanged. Live mob restoration still needs testing on each server version.
+
+
 ## 2.1.3-cozyclaims.1
 
 - Add required public CozyClaims integration for owner-only mob pickup at both

@@ -1,12 +1,12 @@
-# CozyClaims fork validation — 2.1.3-cozyclaims.1
+# CozyClaims fork validation — 2.1.3-cozyclaims.2
 
 Run `./gradlew build` on JDK 25. Automated tests cover both sides of claim
 boundaries, owner/visitor/admin claims, missing and failed API lookups, bypass
 permissions, and cancellation, alongside upstream item tests. The API types
 under `src/test/java/gg/` are minimal test fixtures and are not shipped.
 
-Before deployment, perform these live checks on Paper 26.2 with public CozyClaims
-1.65.4 (not yet live-tested for this fork):
+Before deployment, perform these live checks on both Paper 26.2 and 26.3 with a
+compatible public CozyClaims build (not yet live-tested for this release):
 
 - [ ] Start with both plugins; verify the CozyClaims pickup protection startup log.
 - [ ] Start without CozyClaims; MobGrab must not enable.

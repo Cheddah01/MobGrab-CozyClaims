@@ -1,8 +1,8 @@
 name: MobGrab
-version: '2.1.3-cozyclaims.1'
+version: '2.1.3-cozyclaims.2'
 depend: [CozyClaims]
 main: com.mobgrab.MobGrab
-api-version: '1.21'
+api-version: '26.2'
 description: Pick up mobs as items, place them back down, and create custom mob presets
 author: Con
 website: https://thconman.github.io/MobGrab/

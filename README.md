@@ -1,7 +1,7 @@
 # MobGrab — CozyClaims fork
 
 This fork adds owner-only mob pickup protection using the public CozyClaims API.
-Current fork version: **2.1.3-cozyclaims.1**.
+Current fork version: **2.1.3-cozyclaims.2** — one JAR for Paper 26.2 and 26.3.
 
 A PaperMC plugin that lets players pick up mobs as items and place them back down — full
 entity state preserved (health, equipment, trades, name, variant, age, …). Includes a
@@ -10,8 +10,9 @@ villager/mob preset engine.
 - **Website:** https://thconman.github.io/MobGrab/
 - **Requires:** Java 25 and the **public standalone CozyClaims** plugin exposing
   `CozyClaimsApi` / `ClaimView` (integration targets public CozyClaims 1.65.4 on
-  Paper 26.2). MobGrab retains its upstream 26.1.2 API compatibility, but the
-  installed CozyClaims version determines the server version you can run.
+  Paper 26.2). This fork now compiles against Paper 26.2 build 117; the same
+  compiled classes are tested against Paper 26.3 build 40 alpha. Use a public
+  CozyClaims build compatible with your server.
 
 ## Features
 
@@ -47,12 +48,29 @@ private server data, or API implementation is bundled in the build.
 
 ## Build
 
-Requires JDK 25 (Paper 26.2's runtime). The Gradle wrapper is included.
+Requires JDK 25. The Gradle wrapper is included.
 
 ```bash
 ./gradlew build                                   # -> build/libs/MobGrab.jar
 ./gradlew build -PpluginDir=/path/to/server/plugins   # build straight into a server
 ```
+
+## Dual-version validation
+
+Run `./gradlew clean build` for the 26.2 build, then test the same compiled
+classes on 26.3 without recompiling:
+
+```sh
+./gradlew test -PpaperVersion=26.3.build.40-alpha --rerun-tasks -x compileJava -x compileTestJava -x processResources -x processTestResources
+```
+
+Owner-only protection, failed lookup handling, cancelled interactions and the
+upstream-update block remain unchanged. Existing configuration, preset files,
+item keys and snapshot serialization format are preserved without migration.
+Tests cover protection logic and serialized-data helpers, not live entity
+restoration. Test an existing mob item, a named/tamed mob and a villager with
+trades through pickup, restart and placement on each server version. Do not
+move 26.3-created mob snapshots back to 26.2. See [TESTING.md](TESTING.md).
 
 ## Commands
 

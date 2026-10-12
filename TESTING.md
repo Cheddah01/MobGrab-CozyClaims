@@ -1,8 +1,8 @@
-# CozyClaims fork validation — 2.1.3-cozyclaims.2
+# CozyClaims fork validation — 2.1.3-cozyclaims.3
 
 Run `./gradlew build` on JDK 25. Automated tests cover both sides of claim
 boundaries, owner/visitor/admin claims, missing and failed API lookups, bypass
-permissions, and cancellation, alongside upstream item tests. The API types
+permissions, API classloader replacement after hot reload, and cancellation, alongside upstream item tests. The API types
 under `src/test/java/gg/` are minimal test fixtures and are not shipped.
 
 Before deployment, perform these live checks on both Paper 26.2 and 26.3 with a
@@ -11,6 +11,10 @@ compatible public CozyClaims build (not yet live-tested for this release):
 - [ ] Start with both plugins; verify the CozyClaims pickup protection startup log.
 - [ ] Start without CozyClaims; MobGrab must not enable.
 - [ ] A non-op owner can pick up mobs in their claim and in wilderness.
+- [ ] Hot-reload CozyClaims with PlugManX while MobGrab stays enabled. Owner pickup
+      recovers when CozyClaims is ready; foreign-claim pickup remains blocked.
+- [ ] With Containers Disabled, animal pickup is denied even to the owner; with
+      Members Only, owner pickup works. Repeat for villagers with Villager Trading.
 - [ ] A visitor, trusted member, and operator cannot pick up mobs in someone else's claim.
 - [ ] Reach into a foreign claim from wilderness, and out of one into wilderness;
       both attempts leave the animal and inventory unchanged.

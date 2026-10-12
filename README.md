@@ -1,7 +1,7 @@
 # MobGrab — CozyClaims fork
 
 This fork adds owner-only mob pickup protection using the public CozyClaims API.
-Current fork version: **2.1.3-cozyclaims.2** — one JAR for Paper 26.2 and 26.3.
+Current fork version: **2.1.3-cozyclaims.3** — one JAR for Paper 26.2 and 26.3.
 
 A PaperMC plugin that lets players pick up mobs as items and place them back down — full
 entity state preserved (health, equipment, trades, name, variant, age, …). Includes a
@@ -35,6 +35,8 @@ villager/mob preset engine.
   the owner-only rule; `mobgrab.bypass.protection` affects only other region hooks.
 - Cancelled interaction events cannot remove mobs. Missing, unavailable, or failed
   claim lookups deny pickup. CozyClaims is a required dependency at startup.
+- The API connection refreshes when CozyClaims is hot-reloaded with a replacement
+  classloader. Pickup stays blocked while CozyClaims is disabled or unavailable.
 - Mob placement, configuration, presets, and existing mob items are unchanged.
 - `/mobgrab update` is disabled to prevent replacing this fork with an unprotected
   upstream release. Install reviewed builds from this fork manually.
@@ -45,6 +47,19 @@ The original public CozyClaims plugin needs no code changes.
 The adapter calls only the public API through reflection because there is no
 public CozyClaims Maven artifact configured for this project. No CozyClaims JAR,
 private server data, or API implementation is bundled in the build.
+
+## Pickup troubleshooting
+
+`You don't have permission to do that here.` is CozyClaims' interaction denial,
+before MobGrab handles the click. In `/claim settings`, Disabled **Containers**
+also blocks animal interactions, and Disabled **Villager Trading** blocks villager
+interactions, including the owner. Use **Members Only** to allow the owner while
+keeping visitors restricted. MobGrab still enforces its separate owner-only rule.
+
+`You can only pick up mobs in wilderness or claims you own. Claim protection must
+be online.` comes from MobGrab's ownership/API check. Check both player and mob
+locations and that CozyClaims is enabled. Version `2.1.3-cozyclaims.3` fixes a stale
+API connection after CozyClaims is hot-reloaded while MobGrab stays enabled.
 
 ## Build
 

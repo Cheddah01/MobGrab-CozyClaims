@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.3-cozyclaims.3
+
+- Reconnect to the current CozyClaims API classloader after a hot reload, fixing
+  pickup staying blocked when CozyClaims is replaced while MobGrab stays enabled.
+- Keep pickup blocked during API downtime and preserve ownership checks and
+  cancelled-event handling after reconnection.
+- Document the separate claim-setting denial for animal and villager interactions.
+
 ## 2.1.3-cozyclaims.2
 
 - Build one Java 25 JAR against Paper 26.2 build 117 for both 26.2 and 26.3; declare minimum API 26.2.

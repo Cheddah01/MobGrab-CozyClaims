@@ -1,4 +1,4 @@
-# CozyClaims fork validation — 2.1.3-cozyclaims.3
+# CozyClaims fork validation — 2.1.3-cozyclaims.4
 
 Run `./gradlew build` on JDK 25. Automated tests cover both sides of claim
 boundaries, owner/visitor/admin claims, missing and failed API lookups, bypass
@@ -10,6 +10,8 @@ compatible public CozyClaims build (not yet live-tested for this release):
 
 - [ ] Start with both plugins; verify the CozyClaims pickup protection startup log.
 - [ ] Start without CozyClaims; MobGrab must not enable.
+- [ ] `/mobgrab debugpickup <player>` reports the actual denial or success for that
+      player only; permission-denied and region-denied attempts do not remove mobs.
 - [ ] A non-op owner can pick up mobs in their claim and in wilderness.
 - [ ] Hot-reload CozyClaims with PlugManX while MobGrab stays enabled. Owner pickup
       recovers when CozyClaims is ready; foreign-claim pickup remains blocked.

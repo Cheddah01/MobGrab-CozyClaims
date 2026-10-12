@@ -1,7 +1,7 @@
 # MobGrab — CozyClaims fork
 
 This fork adds owner-only mob pickup protection using the public CozyClaims API.
-Current fork version: **2.1.3-cozyclaims.3** — one JAR for Paper 26.2 and 26.3.
+Current fork version: **2.1.3-cozyclaims.4** — one JAR for Paper 26.2 and 26.3.
 
 A PaperMC plugin that lets players pick up mobs as items and place them back down — full
 entity state preserved (health, equipment, trades, name, variant, age, …). Includes a
@@ -50,6 +50,14 @@ private server data, or API implementation is bundled in the build.
 
 ## Pickup troubleshooting
 
+Run `/mobgrab debugpickup <player>` as an administrator, have the online player
+attempt one pickup, then read `[pickup-debug]` in the console. Tracing expires
+after 60 seconds or 10 records and changes no permissions. It reports missing
+permission nodes, disabled mobs/worlds, claim API/ownership failures, the blocking
+region integration, a full inventory, cooldowns, errors, or successful pickup.
+The command works from console too. Use the actual outcome before changing claim
+settings or granting any bypass.
+
 `You don't have permission to do that here.` is CozyClaims' interaction denial,
 before MobGrab handles the click. In `/claim settings`, Disabled **Containers**
 also blocks animal interactions, and Disabled **Villager Trading** blocks villager
@@ -94,6 +102,7 @@ move 26.3-created mob snapshots back to 26.2. See [TESTING.md](TESTING.md).
 | `/mobgrab gui` | Open the mob-toggle GUI |
 | `/mobgrab reload` | Reload config & presets |
 | `/mobgrab enable\|disable <mob>` | Enable/disable a mob for pickup |
+| `/mobgrab debugpickup <player>` | Trace pickup outcomes for 60 seconds (admin) |
 | `/mobgrab status` | Show enabled count + settings |
 | `/mobgrab give <player\|@s> <preset>` | Give a preset mob item |
 | `/mobgrab list` | List presets |

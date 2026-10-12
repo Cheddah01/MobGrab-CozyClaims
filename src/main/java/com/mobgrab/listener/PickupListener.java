@@ -32,6 +32,15 @@ public final class PickupListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerInteractEntity(PlayerInteractEntityEvent event) {
         if (event.isCancelled() || event.getHand() != EquipmentSlot.HAND) return;
+        try {
+            pickUp(event);
+        } catch (RuntimeException | LinkageError error) {
+            debug(event.getPlayer(), event.getRightClicked(), "ERROR " + error);
+            throw error;
+        }
+    }
+
+    private void pickUp(PlayerInteractEntityEvent event) {
 
         Player player = event.getPlayer();
         Entity entity = event.getRightClicked();
@@ -42,9 +51,13 @@ public final class PickupListener implements Listener {
 
         ConfigManager config = plugin.getConfigManager();
 
-        if (config.isWorldDisabled(player.getWorld())) return;
+        if (config.isWorldDisabled(player.getWorld())) {
+            debug(player, entity, "WORLD_DISABLED");
+            return;
+        }
 
         if (!config.isMobEnabled(entity.getType())) {
+            debug(player, entity, "MOB_DISABLED");
             player.sendMessage(Component.text("This mob cannot be picked up.", NamedTextColor.RED));
             event.setCancelled(true);
             return;
@@ -52,20 +65,25 @@ public final class PickupListener implements Listener {
 
         String permNode = "mobgrab.pickup." + entity.getType().name().toLowerCase();
         if (!player.hasPermission("mobgrab.pickup.*") && !player.hasPermission(permNode)) {
+            debug(player, entity, "MISSING_PERMISSION " + permNode + " (or mobgrab.pickup.*)");
             player.sendMessage(Component.text("You don't have permission to pick up this mob.", NamedTextColor.RED));
             event.setCancelled(true);
             return;
         }
 
         // Check both ends of a reach before MobGrab's region bypass or any mutation.
-        if (!plugin.getProtectionManager().canGrabInClaims(player, entity.getLocation())) {
+        String claimDenial = plugin.getProtectionManager().claimPickupDenial(player, entity.getLocation());
+        if (claimDenial != null) {
+            debug(player, entity, claimDenial);
             player.sendMessage(Component.text("You can only pick up mobs in wilderness or claims you own. Claim protection must be online.", NamedTextColor.RED));
             event.setCancelled(true);
             return;
         }
 
-        if (!player.hasPermission("mobgrab.bypass.protection")
-                && !plugin.getProtectionManager().canGrab(player, entity.getLocation())) {
+        String blockingHook = player.hasPermission("mobgrab.bypass.protection") ? null
+                : plugin.getProtectionManager().pickupBlockingHook(player, entity.getLocation());
+        if (blockingHook != null) {
+            debug(player, entity, "REGION_DENIED " + blockingHook);
             player.sendMessage(Component.text("You can't pick up mobs here.", NamedTextColor.RED));
             event.setCancelled(true);
             return;
@@ -73,6 +91,7 @@ public final class PickupListener implements Listener {
 
         // check for space before removing the mob so a full inventory can't lose it
         if (player.getInventory().firstEmpty() == -1) {
+            debug(player, entity, "INVENTORY_FULL");
             player.sendMessage(Component.text("Your inventory is full!", NamedTextColor.RED));
             event.setCancelled(true);
             return;
@@ -81,9 +100,11 @@ public final class PickupListener implements Listener {
         long now = System.currentTimeMillis();
         Long last = cooldowns.get(player.getUniqueId());
         if (last != null && (now - last) < config.getCooldownSeconds() * 1000L) {
+            debug(player, entity, "COOLDOWN");
             event.setCancelled(true);
             return;
         }
+        debug(player, entity, "CHECKS_PASSED");
         cooldowns.put(player.getUniqueId(), now);
         event.setCancelled(true);
 
@@ -131,10 +152,17 @@ public final class PickupListener implements Listener {
                     .append(Component.text("!", NamedTextColor.GREEN));
         }
         player.sendMessage(msg);
+        debug(player, entity, "SUCCESS");
+    }
+
+    private void debug(Player player, Entity entity, String reason) {
+        plugin.getPickupDiagnostics().record(player.getUniqueId(),
+                "player=" + player.getName() + " mob=" + entity.getType() + " reason=" + reason);
     }
 
     @EventHandler
     public void onPlayerQuit(org.bukkit.event.player.PlayerQuitEvent event) {
         cooldowns.remove(event.getPlayer().getUniqueId());
+        plugin.getPickupDiagnostics().remove(event.getPlayer().getUniqueId());
     }
 }

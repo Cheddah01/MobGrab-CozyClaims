@@ -61,38 +61,49 @@ public final class CozyClaimsHook {
                               Method claimAt, Method owner, Method adminClaim) {}
 
     public boolean canGrab(Player player, Location mobLocation) {
+        return pickupDenial(player, mobLocation) == null;
+    }
+
+    /** Null means allowed; otherwise describes the exact failed claim check. */
+    public String pickupDenial(Player player, Location mobLocation) {
         try {
             // A hot reload replaces the API classes as well as the service provider.
             ClassLoader loader = currentLoader.get();
             if (loader == null) {
                 binding = null;
-                return false;
+                return "CLAIMS_DISABLED";
             }
             if (binding == null || binding.loader() != loader) {
                 binding = null; // Never retain a stale binding if replacement fails.
                 binding = bind(loader);
             }
             Object api = services.load(binding.apiType());
-            if (api == null || !Boolean.TRUE.equals(binding.available().invoke(api))) return false;
+            if (api == null) return "CLAIMS_API_UNREGISTERED";
+            if (!Boolean.TRUE.equals(binding.available().invoke(api))) return "CLAIMS_API_UNAVAILABLE";
             UUID actor = player.getUniqueId();
-            boolean allowed = ownsOrWilderness(api, actor, mobLocation)
-                    && ownsOrWilderness(api, actor, player.getLocation());
+            String denial = locationDenial(api, actor, mobLocation);
+            if (denial != null) {
+                failureReported = false;
+                return "MOB_LOCATION_" + denial;
+            }
+            denial = locationDenial(api, actor, player.getLocation());
             failureReported = false;
-            return allowed;
+            return denial == null ? null : "PLAYER_LOCATION_" + denial;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             if (!failureReported) {
                 log.warning("CozyClaims lookup failed; mob pickup is blocked: " + e);
                 failureReported = true;
             }
-            return false;
+            return "CLAIMS_LOOKUP_FAILED " + e.getClass().getSimpleName();
         }
     }
 
-    private boolean ownsOrWilderness(Object api, UUID actor, Location location) throws ReflectiveOperationException {
-        if (location == null || location.getWorld() == null) return false;
+    private String locationDenial(Object api, UUID actor, Location location) throws ReflectiveOperationException {
+        if (location == null || location.getWorld() == null) return "INVALID";
         Optional<?> claim = (Optional<?>) binding.claimAt().invoke(api, location);
-        if (claim.isEmpty()) return true;
-        return Boolean.FALSE.equals(binding.adminClaim().invoke(claim.get()))
-                && actor.equals(binding.owner().invoke(claim.get()));
+        if (claim.isEmpty()) return null;
+        if (!Boolean.FALSE.equals(binding.adminClaim().invoke(claim.get()))) return "ADMIN_CLAIM";
+        Object owner = binding.owner().invoke(claim.get());
+        return actor.equals(owner) ? null : "NOT_OWNER owner=" + owner;
     }
 }

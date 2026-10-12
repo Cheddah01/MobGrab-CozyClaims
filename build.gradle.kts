@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.mobgrab"
-version = "2.1.3-cozyclaims.3"
+version = "2.1.3-cozyclaims.4"
 val paperVersion = providers.gradleProperty("paperVersion").getOrElse("26.2.build.117-stable")
 
 java {

@@ -23,6 +23,7 @@ public final class MobGrab extends JavaPlugin {
     public static final NamespacedKey CV_TYPE_KEY = new NamespacedKey("clickvillagers", "type");
     public static final NamespacedKey CV_NBT_KEY = new NamespacedKey("clickvillagers", "nbt");
 
+    private com.mobgrab.diagnostics.PickupDiagnostics pickupDiagnostics;
     private ConfigManager configManager;
     private MobToggleGUI mobToggleGUI;
     private GeyserSupport geyserSupport;
@@ -44,6 +45,7 @@ public final class MobGrab extends JavaPlugin {
         instance = this;
         saveDefaultConfig();
 
+        pickupDiagnostics = new com.mobgrab.diagnostics.PickupDiagnostics(getLogger());
         configManager = new ConfigManager(this);
         mobToggleGUI = new MobToggleGUI(this);
         geyserSupport = new GeyserSupport(this);
@@ -68,11 +70,16 @@ public final class MobGrab extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (pickupDiagnostics != null) pickupDiagnostics.clear();
         instance = null;
     }
 
     public static MobGrab getInstance() {
         return instance;
+    }
+
+    public com.mobgrab.diagnostics.PickupDiagnostics getPickupDiagnostics() {
+        return pickupDiagnostics;
     }
 
     public ConfigManager getConfigManager() {

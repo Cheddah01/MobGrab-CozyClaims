@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.3-cozyclaims.4
+
+- Add admin-only `/mobgrab debugpickup <player>` to record the exact pickup
+  outcome for up to 60 seconds / 10 records, including the missing permission,
+  claim API failure, blocking region integration, inventory, cooldown, or error.
+- Preserve ownership, region checks, cancelled-event handling, item formats,
+  and existing pickup messages. No protection bypass is added.
+
 ## 2.1.3-cozyclaims.3
 
 - Reconnect to the current CozyClaims API classloader after a hot reload, fixing

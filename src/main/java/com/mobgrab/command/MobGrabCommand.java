@@ -42,6 +42,7 @@ public final class MobGrabCommand implements CommandExecutor, TabCompleter {
         }
 
         switch (args[0].toLowerCase()) {
+            case "debugpickup" -> handleDebugPickup(sender, args);
             case "gui" -> handleGui(sender);
             case "reload" -> handleReload(sender);
             case "update" -> handleUpdate(sender);
@@ -59,6 +60,28 @@ public final class MobGrabCommand implements CommandExecutor, TabCompleter {
         return true;
     }
 
+    private void handleDebugPickup(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("mobgrab.admin")) {
+            sender.sendMessage(Component.text("No permission.", NamedTextColor.RED));
+            return;
+        }
+        if (args.length != 2) {
+            sender.sendMessage(Component.text("Usage: /mobgrab debugpickup <online player>", NamedTextColor.YELLOW));
+            return;
+        }
+        Player target = plugin.getServer().getPlayerExact(args[1]);
+        if (target == null) {
+            sender.sendMessage(Component.text("That player must be online.", NamedTextColor.RED));
+            return;
+        }
+        plugin.getPickupDiagnostics().start(target.getUniqueId());
+        plugin.getLogger().info("[pickup-debug] Started for " + target.getName()
+                + " on MobGrab " + plugin.getPluginMeta().getVersion());
+        sender.sendMessage(Component.text("Tracing " + target.getName()
+                + " for 60 seconds / 10 records. Have them try one pickup, then check the console for [pickup-debug].",
+                NamedTextColor.YELLOW));
+    }
+
     private void showHelp(CommandSender sender) {
         sender.sendMessage(Component.text("MobGrab Commands:", NamedTextColor.GOLD)
                 .decoration(TextDecoration.BOLD, true));
@@ -68,6 +91,7 @@ public final class MobGrabCommand implements CommandExecutor, TabCompleter {
         helpLine(sender, "/mobgrab reload", "Reload config & presets");
         helpLine(sender, "/mobgrab enable <mob>", "Enable a mob for pickup");
         helpLine(sender, "/mobgrab disable <mob>", "Disable a mob for pickup");
+        helpLine(sender, "/mobgrab debugpickup <player>", "Trace pickup checks for 60 seconds");
         helpLine(sender, "/mobgrab status", "Show enabled count & settings");
         helpLine(sender, "/mobgrab update", "Show manual fork update instructions");
         sender.sendMessage(Component.empty());
@@ -342,7 +366,8 @@ public final class MobGrabCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             String prefix = args[0].toLowerCase();
             return Stream.of("gui", "reload", "update", "enable", "disable", "status",
-                            "give", "list", "save", "delete")
+                            "give", "list", "save", "delete", "debugpickup")
+                    .filter(s -> !s.equals("debugpickup") || sender.hasPermission("mobgrab.admin"))
                     .filter(s -> s.startsWith(prefix))
                     .toList();
         }
@@ -358,7 +383,8 @@ public final class MobGrabCommand implements CommandExecutor, TabCompleter {
                         .toList();
             }
 
-            if (sub.equals("give")) {
+            if (sub.equals("debugpickup") && !sender.hasPermission("mobgrab.admin")) return List.of();
+            if (sub.equals("give") || sub.equals("debugpickup")) {
                 // Tab complete online player names
                 return Bukkit.getOnlinePlayers().stream()
                         .map(Player::getName)

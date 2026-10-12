@@ -91,6 +91,31 @@ class CozyClaimsHookTest {
     @Test void invalidLocationDenied() {
         assertFalse(hook.canGrab(player, new Location(null, 5, 65, 5)));
     }
+    @Test void diagnosticReasonsDistinguishApiAndBothClaimLocations() {
+        available = false;
+        assertEquals("CLAIMS_API_UNAVAILABLE", hook.pickupDenial(player, inside));
+        available = true;
+        var savedProvider = provider;
+        provider = null;
+        assertEquals("CLAIMS_API_UNREGISTERED", hook.pickupDenial(player, inside));
+        provider = savedProvider;
+        claim = new ClaimView(1, UUID.randomUUID(), false);
+        assertTrue(hook.pickupDenial(player, inside).startsWith("MOB_LOCATION_NOT_OWNER"));
+        assertTrue(hook.pickupDenial(player, outside).startsWith("PLAYER_LOCATION_NOT_OWNER"));
+        claim = new ClaimView(1, actor, false);
+        assertNull(hook.pickupDenial(player, inside));
+    }
+
+    @Test void nonAdminCannotStartPickupDiagnostics() {
+        var sender = proxy(org.bukkit.command.CommandSender.class, (p, m, a) -> {
+            if (m.getName().equals("hasPermission")) return false;
+            if (m.getName().equals("sendMessage")) return null;
+            throw new AssertionError("Unexpected call: " + m.getName());
+        });
+        assertTrue(new com.mobgrab.command.MobGrabCommand(null)
+                .onCommand(sender, null, "mobgrab", new String[]{"debugpickup", "Owner"}));
+    }
+
     @Test void absentPublicApiFailsInitialization() {
         assertThrows(IllegalStateException.class, () -> new CozyClaimsHook(services, new ClassLoader(null) {}, Logger.getAnonymousLogger()));
     }

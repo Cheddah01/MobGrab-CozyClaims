@@ -51,7 +51,11 @@ public final class ProtectionManager {
 
     /** Ownership is mandatory even when other region checks are bypassed. */
     public boolean canGrabInClaims(Player player, Location location) {
-        return cozyClaims.canGrab(player, location);
+        return claimPickupDenial(player, location) == null;
+    }
+
+    public String claimPickupDenial(Player player, Location location) {
+        return cozyClaims.pickupDenial(player, location);
     }
 
     public boolean canBuild(Player player, Location location) {
@@ -65,11 +69,16 @@ public final class ProtectionManager {
 
     /** Whether the player may grab a mob here (build rights + WorldGuard's mob-grab flag). */
     public boolean canGrab(Player player, Location location) {
+        return pickupBlockingHook(player, location) == null;
+    }
+
+    /** Null means allowed; otherwise names the first blocking region integration. */
+    public String pickupBlockingHook(Player player, Location location) {
         for (ProtectionHook hook : hooks) {
             if (!hook.canGrab(player, location)) {
-                return false;
+                return hook.getName();
             }
         }
-        return true;
+        return null;
     }
 }

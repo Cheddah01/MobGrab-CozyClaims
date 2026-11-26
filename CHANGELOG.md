@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.3-cozyclaims.5
+
+- Fix mobs freezing in place after being placed from a preset item. Presets were
+  saved from a temporary mob that was unaware, silent and invulnerable, and placed
+  mobs kept that state forever (it also survived being picked up again).
+- New preset items save a normal mob. Placing any mob now restores awareness; an
+  unaware mob also has silent and invulnerable cleared. Picking up a frozen mob and
+  placing it again wakes it up.
+
 ## 2.1.3-cozyclaims.4
 
 - Add admin-only `/mobgrab debugpickup <player>` to record the exact pickup

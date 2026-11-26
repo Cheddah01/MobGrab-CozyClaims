@@ -212,6 +212,12 @@ public class PresetManager {
                 }
             });
 
+            // The temporary mob is only quiet and harmless while it exists here. Reset that
+            // before saving it, or every mob placed from this item stays frozen forever.
+            entity.setSilent(false);
+            entity.setInvulnerable(false);
+            if (entity instanceof Mob mob) mob.setAware(true);
+
             ItemStack item = MobDataUtil.createMobItem(entity);
             entity.remove();
             return item;

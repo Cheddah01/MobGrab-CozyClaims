@@ -120,6 +120,9 @@ public final class PlaceListener implements Listener {
             return;
         }
 
+        // Older preset items saved their mob unaware/silent/invulnerable, so it froze in place.
+        com.mobgrab.util.MobWakeUp.wake(spawned);
+
         if (stackCount != null && stackCount > 1 && spawned instanceof org.bukkit.entity.LivingEntity living) {
             try {
                 Class.forName("dev.rosewood.rosestacker.api.RoseStackerAPI");

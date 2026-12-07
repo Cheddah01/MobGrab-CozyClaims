@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.3-cozyclaims.7
+
+- Wake villagers and sheep left with AI switched off (NoAI), as their chunk loads and
+  once at startup. AI is turned on and silence cleared. Invulnerable mobs and Citizens
+  NPCs are skipped, and each repair is logged with its position.
+- This also wakes villagers and sheep frozen on purpose. Set `wake-noai-mobs: false`
+  to turn it off.
+
 ## 2.1.3-cozyclaims.6
 
 - Wake mobs that are already frozen in the world from old preset items. Each mob is

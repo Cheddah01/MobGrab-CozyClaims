@@ -1,5 +1,5 @@
 name: MobGrab
-version: '2.1.3-cozyclaims.6'
+version: '2.1.3-cozyclaims.7'
 depend: [CozyClaims]
 main: com.mobgrab.MobGrab
 api-version: '26.2'

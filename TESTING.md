@@ -1,4 +1,4 @@
-# CozyClaims fork validation — 2.1.3-cozyclaims.6
+# CozyClaims fork validation — 2.1.3-cozyclaims.7
 
 ## Frozen mob repair (2.1.3-cozyclaims.5 / .6)
 

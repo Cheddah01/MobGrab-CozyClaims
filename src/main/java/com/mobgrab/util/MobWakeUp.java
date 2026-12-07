@@ -1,6 +1,7 @@
 package com.mobgrab.util;
 
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Mob;
 
 /**
@@ -52,6 +53,28 @@ public final class MobWakeUp {
         mob.setAware(true);
         mob.setSilent(false);
         mob.setInvulnerable(false);
+        return true;
+    }
+
+    /**
+     * True for a villager or sheep stuck with AI switched off (NoAI), as left behind by a
+     * lag plugin. Invulnerable ones are treated as deliberate props and left alone.
+     */
+    public static boolean isStuckWithoutAi(EntityType type, boolean hasAi, boolean invulnerable) {
+        return (type == EntityType.VILLAGER || type == EntityType.SHEEP) && !hasAi && !invulnerable;
+    }
+
+    /**
+     * Turns AI and sound back on for a stuck villager or sheep. Citizens NPCs are skipped.
+     * Returns whether the mob was changed.
+     */
+    public static boolean wakeIfStuckWithoutAi(Entity entity) {
+        if (!(entity instanceof Mob mob)) return false;
+        if (mob.hasMetadata("NPC")) return false;
+        if (!isStuckWithoutAi(mob.getType(), mob.hasAI(), mob.isInvulnerable())) return false;
+        mob.setAI(true);
+        mob.setAware(true);
+        mob.setSilent(false);
         return true;
     }
 

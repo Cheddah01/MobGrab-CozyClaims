@@ -1,5 +1,6 @@
 package com.mobgrab.util;
 
+import org.bukkit.entity.EntityType;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -7,6 +8,19 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MobWakeUpTest {
+
+    @Test
+    void villagersAndSheepWithoutAiAreWoken() {
+        assertTrue(MobWakeUp.isStuckWithoutAi(EntityType.VILLAGER, false, false));
+        assertTrue(MobWakeUp.isStuckWithoutAi(EntityType.SHEEP, false, false));
+    }
+
+    @Test
+    void otherNoAiMobsAreLeftAlone() {
+        assertFalse(MobWakeUp.isStuckWithoutAi(EntityType.GOAT, false, false));
+        assertFalse(MobWakeUp.isStuckWithoutAi(EntityType.VILLAGER, false, true));
+        assertFalse(MobWakeUp.isStuckWithoutAi(EntityType.SHEEP, true, false));
+    }
 
     @Test
     void frozenPresetMobIsFullyWokenUp() {

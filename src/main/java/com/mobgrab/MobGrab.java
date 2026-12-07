@@ -58,7 +58,8 @@ public final class MobGrab extends JavaPlugin {
         getServer().getPluginManager().registerEvents(mobToggleGUI, this);
 
         // Mobs placed from old preset items are still frozen in the world; wake them as they load.
-        var frozenMobs = new com.mobgrab.listener.FrozenMobListener(getLogger());
+        var frozenMobs = new com.mobgrab.listener.FrozenMobListener(getLogger(),
+                () -> getConfig().getBoolean("wake-noai-mobs", true));
         getServer().getPluginManager().registerEvents(frozenMobs, this);
         getServer().getScheduler().runTask(this, frozenMobs::sweepLoadedWorlds);
 

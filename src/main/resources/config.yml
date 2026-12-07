@@ -52,6 +52,11 @@ blacklist-mode: false
 # Can also be toggled live from the admin GUI (/mobgrab gui).
 fireproof-items: true
 
+# Turn AI and sound back on for villagers and sheep that have AI switched off (NoAI),
+# checked as their chunk loads. Invulnerable mobs and Citizens NPCs are skipped.
+# Set to false if you freeze these on purpose (e.g. trading halls).
+wake-noai-mobs: true
+
 # Worlds where MobGrab is fully disabled (no pickup or placement).
 # Use exact world folder names, e.g.:
 # disabled-worlds:

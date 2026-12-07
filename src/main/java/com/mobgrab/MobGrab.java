@@ -57,6 +57,11 @@ public final class MobGrab extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new com.mobgrab.listener.ItemFireproofListener(this), this);
         getServer().getPluginManager().registerEvents(mobToggleGUI, this);
 
+        // Mobs placed from old preset items are still frozen in the world; wake them as they load.
+        var frozenMobs = new com.mobgrab.listener.FrozenMobListener(getLogger());
+        getServer().getPluginManager().registerEvents(frozenMobs, this);
+        getServer().getScheduler().runTask(this, frozenMobs::sweepLoadedWorlds);
+
         var cmd = getCommand("mobgrab");
         if (cmd != null) {
             var handler = new MobGrabCommand(this);

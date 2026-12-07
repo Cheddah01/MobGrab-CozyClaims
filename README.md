@@ -1,7 +1,7 @@
 # MobGrab — CozyClaims fork
 
 This fork adds owner-only mob pickup protection using the public CozyClaims API.
-Current fork version: **2.1.3-cozyclaims.5** — one JAR for Paper 26.2 and 26.3.
+Current fork version: **2.1.3-cozyclaims.6** — one JAR for Paper 26.2 and 26.3.
 
 A PaperMC plugin that lets players pick up mobs as items and place them back down — full
 entity state preserved (health, equipment, trades, name, variant, age, …). Includes a

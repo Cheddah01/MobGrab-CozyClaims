@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.3-cozyclaims.6
+
+- Wake mobs that are already frozen in the world from old preset items. Each mob is
+  checked as its chunk loads (and once at startup for chunks already loaded); a mob
+  that is unaware, silent and invulnerable at once, with AI still on, gets all three
+  cleared. Players no longer need to pick frozen mobs up and place them again.
+- Mobs frozen any other way (NoAI, only unaware, Citizens NPCs) are left alone.
+- Each repair is logged with the world and approximate coordinates.
+
 ## 2.1.3-cozyclaims.5
 
 - Fix mobs freezing in place after being placed from a preset item. Presets were

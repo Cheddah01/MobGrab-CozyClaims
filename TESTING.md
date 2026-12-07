@@ -1,4 +1,16 @@
-# CozyClaims fork validation — 2.1.3-cozyclaims.4
+# CozyClaims fork validation — 2.1.3-cozyclaims.6
+
+## Frozen mob repair (2.1.3-cozyclaims.5 / .6)
+
+- [ ] Find a frozen villager on the live world. `/data get entity @n[type=villager]`
+      shows `Bukkit.Aware: 0b`, `Silent: 1b` and `Invulnerable: 1b`.
+- [ ] Start the server with this JAR and load that area. The console logs
+      "Woke N frozen mob(s) from old preset items", and the villager walks, works
+      and makes sounds again. The same `/data get` no longer shows those flags.
+- [ ] A Citizens NPC and a mob given NoAI (`/data merge entity @n {NoAI:1b}`) stay still.
+- [ ] `/mobgrab give @s mending_librarian` and place it: the villager moves normally.
+
+## CozyClaims protection
 
 Run `./gradlew build` on JDK 25. Automated tests cover both sides of claim
 boundaries, owner/visitor/admin claims, missing and failed API lookups, bypass

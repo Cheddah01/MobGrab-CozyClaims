@@ -14,6 +14,9 @@ import org.bukkit.entity.Mob;
  * unaware mob coming out of an item is always this leak. Silent and invulnerable are
  * only cleared together with it, so a mob that was deliberately made silent or
  * invulnerable (and is otherwise normal) keeps those flags.
+ *
+ * <p>Mobs placed before the fix are still frozen in the world, so {@link #wakeIfLeaked}
+ * also runs on every mob as its chunk loads (see {@code FrozenMobListener}).
  */
 public final class MobWakeUp {
 
@@ -26,6 +29,30 @@ public final class MobWakeUp {
     public static Flags decide(boolean aware, boolean silent, boolean invulnerable) {
         if (aware) return new Flags(true, silent, invulnerable);
         return new Flags(true, false, false);
+    }
+
+    /**
+     * True only for the exact state preset items leaked: unaware, silent and invulnerable
+     * at once, with AI still switched on. Used for mobs already standing in the world, so it
+     * is deliberately stricter than {@link #decide}: a mob that is only unaware, or that had
+     * its AI switched off (NoAI), was frozen by something else and is left alone.
+     */
+    public static boolean isLeakedPresetState(boolean aware, boolean silent, boolean invulnerable, boolean hasAi) {
+        return !aware && silent && invulnerable && hasAi;
+    }
+
+    /**
+     * Wakes a mob that is already in the world if it carries the leaked preset state.
+     * Citizens NPCs are skipped. Returns whether the mob was changed.
+     */
+    public static boolean wakeIfLeaked(Entity entity) {
+        if (!(entity instanceof Mob mob)) return false;
+        if (mob.hasMetadata("NPC")) return false;
+        if (!isLeakedPresetState(mob.isAware(), mob.isSilent(), mob.isInvulnerable(), mob.hasAI())) return false;
+        mob.setAware(true);
+        mob.setSilent(false);
+        mob.setInvulnerable(false);
+        return true;
     }
 
     /** Applies {@link #decide} to a freshly placed entity. Non-mobs are left alone. */

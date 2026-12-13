@@ -1,4 +1,4 @@
-# CozyClaims fork validation — 2.1.3-cozyclaims.7
+# CozyClaims fork validation — 2.1.3-cozyclaims.8
 
 ## Frozen mob repair (2.1.3-cozyclaims.5 / .6)
 
@@ -9,6 +9,15 @@
       and makes sounds again. The same `/data get` no longer shows those flags.
 - [ ] A Citizens NPC and a mob given NoAI (`/data merge entity @n {NoAI:1b}`) stay still.
 - [ ] `/mobgrab give @s mending_librarian` and place it: the villager moves normally.
+
+## LagFixer frozen mob repair (2.1.3-cozyclaims.8)
+
+- [ ] Find a non-villager, non-sheep mob frozen by LagFixer: `/data get entity @n[type=!player]`
+      shows `NoAI: 1b` and `Silent: 1b` but not `Invulnerable: 1b`.
+- [ ] Load that area with this JAR. The console logs "Turned AI back on for <TYPE> ..."
+      and the mob walks and makes sounds again.
+- [ ] Rope anchors (`/rope`), a CozyRealms capture in progress, and a cow given
+      `{NoAI:1b,Silent:1b,Invulnerable:1b}` or `{NoAI:1b,Silent:1b,NoGravity:1b}` stay still.
 
 ## CozyClaims protection
 

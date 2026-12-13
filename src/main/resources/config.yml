@@ -53,7 +53,9 @@ blacklist-mode: false
 fireproof-items: true
 
 # Turn AI and sound back on for villagers and sheep that have AI switched off (NoAI),
-# checked as their chunk loads. Invulnerable mobs and Citizens NPCs are skipped.
+# and for any other creature that is both NoAI and Silent (left by LagFixer's LagShield)
+# unless it is invisible or has no gravity. Checked as their chunk loads.
+# Invulnerable mobs and Citizens NPCs are skipped.
 # Set to false if you freeze these on purpose (e.g. trading halls).
 wake-noai-mobs: true
 

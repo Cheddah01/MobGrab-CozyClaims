@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.1.3-cozyclaims.8
+
+- Also wake any other creature that LagFixer's LagShield left frozen. With its `mobai`
+  TPS threshold on, LagFixer gives every loaded creature NoAI and Silent during a TPS
+  dip and clears them only on creatures still loaded when TPS recovers, so mobs whose
+  chunk unloaded in between stayed frozen. A creature with both NoAI and Silent that is
+  vulnerable, visible and affected by gravity now gets AI and sound back as its chunk
+  loads. Same `wake-noai-mobs` toggle and per-mob log line as villagers and sheep.
+- Invulnerable mobs (Cozy rope anchors, capture locks, prop mobs), invisible or
+  no-gravity display mobs, NoAI mobs that are not silent, and Citizens NPCs are left
+  alone. A plain mob that staff made NoAI and Silent by hand looks the same and is woken.
+- Turn LagShield's `mobai` threshold off (`-1`) too, or LagFixer keeps freezing mobs.
+
 ## 2.1.3-cozyclaims.7
 
 - Wake villagers and sheep left with AI switched off (NoAI), as their chunk loads and

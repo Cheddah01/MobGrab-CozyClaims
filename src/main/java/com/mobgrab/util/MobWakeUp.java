@@ -1,5 +1,6 @@
 package com.mobgrab.util;
 
+import org.bukkit.entity.Creature;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Mob;
@@ -65,16 +66,35 @@ public final class MobWakeUp {
     }
 
     /**
-     * Turns AI and sound back on for a stuck villager or sheep. Citizens NPCs are skipped.
-     * Returns whether the mob was changed.
+     * True for the state LagFixer's LagShield {@code mobai} option leaves on any creature.
+     * During a TPS dip it gives every loaded creature NoAI and Silent, and clears them only on
+     * creatures still loaded when TPS recovers, so a creature whose chunk unloaded in between
+     * is saved frozen. LagFixer never touches invulnerability, visibility or gravity, while the
+     * Cozy plugins that switch AI off on purpose (rope anchors, capture locks, prop mobs) always
+     * make the mob invulnerable, and hand-made display mobs are usually invulnerable, invisible
+     * or without gravity. Only creatures (Bukkit {@link Creature}, NMS PathfinderMob) count,
+     * as LagFixer only changes those.
+     */
+    public static boolean isLagShieldState(boolean creature, boolean hasAi, boolean silent,
+                                           boolean invulnerable, boolean invisible, boolean gravity) {
+        return creature && !hasAi && silent && !invulnerable && !invisible && gravity;
+    }
+
+    /**
+     * Turns AI and sound back on for a stuck villager or sheep, or any creature in the LagShield
+     * state. Citizens NPCs are skipped. Returns whether the mob was changed.
      */
     public static boolean wakeIfStuckWithoutAi(Entity entity) {
         if (!(entity instanceof Mob mob)) return false;
         if (mob.hasMetadata("NPC")) return false;
-        if (!isStuckWithoutAi(mob.getType(), mob.hasAI(), mob.isInvulnerable())) return false;
+        boolean stuck = isStuckWithoutAi(mob.getType(), mob.hasAI(), mob.isInvulnerable())
+                || isLagShieldState(mob instanceof Creature, mob.hasAI(), mob.isSilent(),
+                        mob.isInvulnerable(), mob.isInvisible(), mob.hasGravity());
+        if (!stuck) return false;
         mob.setAI(true);
         mob.setAware(true);
         mob.setSilent(false);
+        mob.setCollidable(true);
         return true;
     }
 

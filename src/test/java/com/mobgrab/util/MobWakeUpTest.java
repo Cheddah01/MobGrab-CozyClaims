@@ -54,4 +54,25 @@ class MobWakeUpTest {
         // normal mobs that are deliberately silent/invulnerable
         assertFalse(MobWakeUp.isLeakedPresetState(true, true, true, true));
     }
+
+    @Test
+    void anyCreatureLagShieldLeftWithoutAiIsWoken() {
+        // creature, NoAI, silent, vulnerable, visible, gravity on
+        assertTrue(MobWakeUp.isLagShieldState(true, false, true, false, false, true));
+    }
+
+    @Test
+    void deliberatelyFrozenCreaturesAreNotLagShieldState() {
+        // AI still on: not frozen
+        assertFalse(MobWakeUp.isLagShieldState(true, true, true, false, false, true));
+        // NoAI but not silent: a plain /data NoAI mob
+        assertFalse(MobWakeUp.isLagShieldState(true, false, false, false, false, true));
+        // invulnerable: rope anchors, capture locks, prop mobs, display mobs
+        assertFalse(MobWakeUp.isLagShieldState(true, false, true, true, false, true));
+        // invisible or gravity off: display/prop mobs
+        assertFalse(MobWakeUp.isLagShieldState(true, false, true, false, true, true));
+        assertFalse(MobWakeUp.isLagShieldState(true, false, true, false, false, false));
+        // not a creature (slime, ghast, phantom...): LagFixer never touches those
+        assertFalse(MobWakeUp.isLagShieldState(false, false, true, false, false, true));
+    }
 }

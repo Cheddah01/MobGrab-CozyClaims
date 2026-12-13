@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.3-cozyclaims.9
+
+- Fix frozen bees, allays and happy ghasts never being woken. Their flying controller
+  turns gravity off and never back on, so nearly all of them have NoGravity saved and
+  the LagFixer repair took them for display mobs. For these three the gravity check
+  is skipped; invulnerable or invisible ones (such as rope anchor allays) stay frozen.
+
 ## 2.1.3-cozyclaims.8
 
 - Also wake any other creature that LagFixer's LagShield left frozen. With its `mobai`

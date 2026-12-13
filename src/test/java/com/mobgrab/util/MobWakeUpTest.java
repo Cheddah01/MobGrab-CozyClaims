@@ -75,4 +75,14 @@ class MobWakeUpTest {
         // not a creature (slime, ghast, phantom...): LagFixer never touches those
         assertFalse(MobWakeUp.isLagShieldState(false, false, true, false, false, true));
     }
+
+    @Test
+    void hoveringFlyersIgnoreGravity() {
+        // bees, allays and happy ghasts keep NoGravity from their flying controller
+        assertTrue(MobWakeUp.hoversWithoutGravity(EntityType.BEE));
+        assertTrue(MobWakeUp.hoversWithoutGravity(EntityType.ALLAY));
+        assertTrue(MobWakeUp.hoversWithoutGravity(EntityType.HAPPY_GHAST));
+        assertFalse(MobWakeUp.hoversWithoutGravity(EntityType.COW));
+        assertFalse(MobWakeUp.hoversWithoutGravity(EntityType.PARROT));
+    }
 }

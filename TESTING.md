@@ -1,4 +1,4 @@
-# CozyClaims fork validation — 2.1.3-cozyclaims.8
+# CozyClaims fork validation — 2.1.3-cozyclaims.9
 
 ## Frozen mob repair (2.1.3-cozyclaims.5 / .6)
 
@@ -18,6 +18,8 @@
       and the mob walks and makes sounds again.
 - [ ] Rope anchors (`/rope`), a CozyRealms capture in progress, and a cow given
       `{NoAI:1b,Silent:1b,Invulnerable:1b}` or `{NoAI:1b,Silent:1b,NoGravity:1b}` stay still.
+- [ ] (.9) A frozen bee showing `NoAI: 1b`, `Silent: 1b` and `NoGravity: 1b` flies again
+      after its area reloads.
 
 ## CozyClaims protection
 

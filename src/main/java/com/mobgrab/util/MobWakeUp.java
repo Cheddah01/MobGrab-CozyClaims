@@ -81,6 +81,15 @@ public final class MobWakeUp {
     }
 
     /**
+     * True for mobs whose flying controller switches gravity off and never back on
+     * (vanilla FlyingMoveControl with hoversInPlace). Nearly every one of these has
+     * NoGravity saved, so gravity says nothing about whether it is a display mob.
+     */
+    public static boolean hoversWithoutGravity(EntityType type) {
+        return type == EntityType.BEE || type == EntityType.ALLAY || type == EntityType.HAPPY_GHAST;
+    }
+
+    /**
      * Turns AI and sound back on for a stuck villager or sheep, or any creature in the LagShield
      * state. Citizens NPCs are skipped. Returns whether the mob was changed.
      */
@@ -89,7 +98,8 @@ public final class MobWakeUp {
         if (mob.hasMetadata("NPC")) return false;
         boolean stuck = isStuckWithoutAi(mob.getType(), mob.hasAI(), mob.isInvulnerable())
                 || isLagShieldState(mob instanceof Creature, mob.hasAI(), mob.isSilent(),
-                        mob.isInvulnerable(), mob.isInvisible(), mob.hasGravity());
+                        mob.isInvulnerable(), mob.isInvisible(),
+                        mob.hasGravity() || hoversWithoutGravity(mob.getType()));
         if (!stuck) return false;
         mob.setAI(true);
         mob.setAware(true);
